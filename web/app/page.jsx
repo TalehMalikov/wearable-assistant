@@ -11,8 +11,8 @@ export default function Home() {
         <p>A wearable hears your conversations. This turns them into text you can ask about.</p>
       </div>
       <div className="actions">
-        <Link className="button primary" href="/live">Watch it live</Link>
-        <Link className="button" href="/ask">Ask the assistant</Link>
+        <Link className="button primary" href="/live">▶ Watch it live</Link>
+        <Link className="button" href="/ask">💬 Ask the assistant</Link>
       </div>
       <div className="flow">
         {STEPS.map(([icon, title], i) => (

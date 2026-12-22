@@ -9,7 +9,7 @@ const WHO = [["🛠️", "Claude Code", "Built most of the code, the docs and th
 
 export default function AiUsage() {
   return (
-    <div className="column">
+    <div>
       <div className="title"><h1>AI usage</h1></div>
       <div className="who">
         {WHO.map(([icon, name, text]) => <div className="card" key={name}><div className="icon">{icon}</div><h3>{name}</h3><p>{text}</p></div>)}

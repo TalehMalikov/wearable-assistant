@@ -30,7 +30,7 @@ export default function Paper() {
       body: <>{i === 0 && draw(head.replace(BYLINE, ""))}{draw(`## ${part}`)}</> };
   });
   return (
-    <div className="column">
+    <div>
       <div className="title"><h1>Paper</h1><small>Taleh Malikov · MPCS 57200 Generative AI · 2026-12-09</small></div>
       <Sections items={items} />
       <a className="button" href="/content/PAPER.md" download>Download the whole paper</a>

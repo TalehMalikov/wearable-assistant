@@ -20,9 +20,9 @@ const SETUPS = [["GPT-5.5", "48/48", "48/48", "30/30", "48/48", 7.2],
 
 const MARK = { ok: "✅", NO: "❌" };
 
-function Table({ head, rows }) {
+function Table({ head, rows, wide }) {
   return (
-    <div className="scroll">
+    <div className={wide ? "scroll wide" : "scroll"}>
       <table>
         <thead><tr>{head.map((h) => <th key={h}>{h}</th>)}</tr></thead>
         <tbody>{rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>)}</tbody>
@@ -47,8 +47,8 @@ function Evaluation({ runs }) {
   const [run, setRun] = useState(0);
   return (
     <>
-      <p className="note">16 questions with known answers, each asked 3 times per setup.</p>
-      <Table head={["Setup", "Right route", "Right answer", "Right source", "Passed checks", "Seconds"]} rows={SETUPS} />
+      <p className="note">16 questions with known answers, each asked 3 times per setup. How many were right:</p>
+      <Table head={["Setup", "Route", "Answer", "Source", "Checks", "Sec."]} rows={SETUPS} />
       <ul>
         <li><b>The model matters most:</b> GPT-5.5 got all 48 right, gpt-5-nano 37.</li>
         <li><b>Checks prove form, not content:</b> nano&apos;s &quot;the swap is with Sandra&quot; cited a real excerpt and passed, but Sandra is the manager.</li>
@@ -58,7 +58,7 @@ function Evaluation({ runs }) {
       <select aria-label="Run" value={run} onChange={(e) => setRun(+e.target.value)}>
         {runs.map((r, i) => <option key={r.name} value={i}>{r.name}</option>)}
       </select>
-      <Table head={["Question", "Route", "Answer right", "Source", "Checks", "The answer"]}
+      <Table wide head={["Question", "Route", "Answer right", "Source", "Checks", "The answer"]}
         rows={runs[run].rows.map(([question, route, right, source, checks, text]) =>
           [question, ...[route, right, source, checks].map((c) => MARK[c] ?? "–"), text])} />
     </>

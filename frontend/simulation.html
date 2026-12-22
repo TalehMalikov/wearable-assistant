@@ -13,7 +13,7 @@
   #app { max-width: 1100px; margin: 0 auto; }
   #top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
   #clock { font-size: 30px; font-weight: 700; margin-right: auto; font-variant-numeric: tabular-nums; }
-  button { font: 600 15px inherit; padding: 8px 18px; border-radius: 10px; border: 1px solid #CBD5E1; background: #fff; cursor: pointer; }
+  button { font-family: inherit; font-weight: 600; font-size: 15px; padding: 8px 18px; border-radius: 10px; border: 1px solid #CBD5E1; background: #fff; cursor: pointer; }
   button:hover { background: #F1F5F9; }
   button.primary { background: #4F46E5; border-color: #4F46E5; color: #fff; }
   svg { width: 100%; display: block; }
@@ -24,7 +24,15 @@
   .num span { color: #64748B; font-size: 17px; }
   .key { display: flex; gap: 28px; justify-content: center; color: #475569; font-size: 17px; margin: 2px 0 12px; }
   .key i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
-  @media (max-width: 600px) { #nums { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) {
+    #nums { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+    #top { gap: 8px; }
+    #clock { font-size: 24px; }
+    button { padding: 8px 12px; font-size: 14px; }
+    #say { font-size: 17px; min-height: 104px; padding: 12px 16px; }
+    .key { gap: 16px; font-size: 15px; margin: 4px 0 10px; }
+    .num { padding: 10px 14px; } .num b { font-size: 24px; } .num span { font-size: 15px; }
+  }
 </style></head><body>
 <div id="app">
   <div id="top">
@@ -33,7 +41,7 @@
     <button id="speed">Faster</button>
     <button id="restart">Start over</button>
   </div>
-  <svg id="s" viewBox="0 0 1000 340"></svg>
+  <svg id="s" viewBox="0 -14 1000 354"></svg>
   <div class="key"><span><i style="background:#F97316"></i>voice</span><span><i style="background:#3B82F6"></i>sensors</span>
     <span><i style="background:#EF4444"></i>broken</span><span><i style="background:#10B981"></i>text</span></div>
   <div id="say"></div>
@@ -47,23 +55,29 @@ const PX_PER_MS = 0.4;                                    // how fast a dot move
 const PEOPLE = {1: "Nurse", 2: "Courier", 3: "Gardener"};
 const NAMES = {1: "the nurse", 2: "the courier", 3: "the gardener"};
 const COLOR = {data: "#3B82F6", voice: "#F97316", broken: "#EF4444", text: "#10B981"};
-const ROW = [60, 170, 280];
+const TALL = window.innerWidth < 600;                      // a phone: the day flows down instead of across
+const ROW = [60, 170, 280], COL = [70, 200, 330];
 const NS = "http://www.w3.org/2000/svg";
 
 // ---- the boxes: centre x, centre y, width, height, icon, label
 const B = {
   BE: [560, 170, 150, 290, "🖥️", "Backend"], DB: [760, 170, 140, 110, "🗄️", "Database"], AS: [930, 170, 120, 110, "💬", "Assistant"],
 };
-[1, 2, 3].forEach(i => { B["W" + i] = [80, ROW[i - 1], 130, 84, "⌚", PEOPLE[i]]; B["P" + i] = [300, ROW[i - 1], 120, 84, "📱", "Phone"]; });
+if (TALL) Object.assign(B, {BE: [200, 330, 380, 76, "🖥️", "Backend"], DB: [110, 457, 180, 100, "🗄️", "Database"], AS: [310, 457, 140, 100, "💬", "Assistant"]});
+[1, 2, 3].forEach(i => { if (TALL) { B["W" + i] = [COL[i - 1], 58, 118, 100, "⌚", PEOPLE[i]]; B["P" + i] = [COL[i - 1], 200, 118, 76, "📱", "Phone"]; return; }
+  B["W" + i] = [80, ROW[i - 1], 130, 98, "⌚", PEOPLE[i]]; B["P" + i] = [300, ROW[i - 1], 120, 98, "📱", "Phone"]; });
 const at = k => [B[k][0], B[k][1]];
 const svg = document.getElementById("s");
+if (TALL) svg.setAttribute("viewBox", "0 0 400 512");
 const el = (tag, attrs, parent = svg) => { const e = document.createElementNS(NS, tag);
   Object.entries(attrs).forEach(([a, v]) => e.setAttribute(a, v)); parent.appendChild(e); return e; };
 
 // lines first, then dots, then boxes on top
-[1, 2, 3].forEach(i => { el("line", {x1: 80, y1: ROW[i - 1], x2: 300, y2: ROW[i - 1], stroke: "#E2E8F0", "stroke-width": 3});
-  el("line", {x1: 300, y1: ROW[i - 1], x2: 560, y2: ROW[i - 1], stroke: "#E2E8F0", "stroke-width": 3}); });
-el("line", {x1: 560, y1: 170, x2: 930, y2: 170, stroke: "#E2E8F0", "stroke-width": 3});
+const enter = i => TALL ? [COL[i - 1], 330] : [490, ROW[i - 1]];        // where a phone's line meets the backend
+const down = TALL ? [[110, 330]] : [];                                  // the backend's way out to the database
+const line = ([x1, y1], [x2, y2]) => el("line", {x1, y1, x2, y2, stroke: "#E2E8F0", "stroke-width": 3});
+[1, 2, 3].forEach(i => { line(at("W" + i), at("P" + i)); line(at("P" + i), enter(i)); });
+line(down[0] ?? at("BE"), at("DB")); line(at("DB"), at("AS"));
 const dotLayer = el("g", {});
 const boxes = {}, status = {};
 for (const [k, [x, y, w, h, icon, label]] of Object.entries(B)) {
@@ -111,7 +125,7 @@ function pop(k, text, colour) {
   node.textContent = text; pops.push({node, y: y - B[k][3] / 2 - 10, start: performance.now()});
 }
 function flash(k, colour) { boxes[k].setAttribute("stroke", colour); boxes[k].dataset.until = performance.now() + 250; }
-const route = (k, to) => [at("W" + k), at("P" + k), [490, ROW[k - 1]], ...(to === "BE" ? [at("BE")] : [at("BE"), at("DB")])];
+const route = (k, to) => [at("W" + k), at("P" + k), enter(k), at("BE"), ...(to === "BE" ? [] : [...down, at("DB")])];
 
 // ---- the simulated day moves on
 function advance(to) {
@@ -136,7 +150,7 @@ function advance(to) {
     d.talking = talkingNow;
     while (d.convDone < d.conversations.length && d.conversations[d.convDone][1] + END_GAP_MS < to) {
       const [, , text] = d.conversations[d.convDone++];
-      send([at("BE"), at("DB")], COLOR.text, 9, () => {
+      send([at("BE"), ...down, at("DB")], COLOR.text, 9, () => {
         stats.texts++; flash("DB", COLOR.text);
         const words = text.split(" ").slice(0, 12).join(" ");
         say(`A conversation ended. The backend turned it into text: <i>“${words} …”</i>`, 3200);
