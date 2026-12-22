@@ -8,7 +8,10 @@ it is shown.
 - How it works, start to end, and what was learned: [PAPER.md](PAPER.md) (MPCS 57200 Generative AI).
 - The assistant in detail, with its evaluation: [AI.md](AI.md).
 - The final project report (PDF): [docs/final-project/report.pdf](docs/final-project/report.pdf).
-- The website, running: http://wearable.tmalikov.com
+- The website: https://wearable.tmalikov.com
+
+The website was first built in Streamlit for the course (`frontend/`); it is now a Next.js site
+(`web/`), so it can be deployed for free without a laptop running.
 
 ![Architecture](architecture.png)
 
@@ -29,12 +32,29 @@ It opens http://localhost:8501 when everything is ready. The first time it strea
 day and checks it (about 5 minutes); after that it keeps what is saved (under a minute).
 `bash scripts/demo.sh fresh` starts again from an empty database. The steps it runs are below.
 
-## Public link
+## Deploy (Next.js)
 
-A Cloudflare quick tunnel puts the website on the internet, so a visitor needs only a browser.
+`web/` is the same website in Next.js: the same five pages, built once as static pages, so it needs
+no database or API key. Its Ask page shows saved GPT-5.5 answers from the evaluation;
+typing your own question needs the full version above.
+
+```
+cd web
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start    # the finished site, same address
+```
+
+On Vercel, import this repository and set the root directory to `web`. The build reads the
+paper, the prompts and the evaluation from the rest of the repository. After a new run,
+`python scripts/build-answers.py` rebuilds the saved answers and checks each one again.
+
+## Public link from this machine
+
+How the Streamlit version was put online. A Cloudflare quick tunnel gives it a public address, so a visitor needs only a browser.
 It runs as one more container, needs no account or domain, and opens no port on this machine.
 The site stays up only while this machine and Docker run, and the address changes each time
-the tunnel starts; http://wearable.tmalikov.com forwards to the current address. Setting
+the tunnel starts. Setting
 `UI_PASSWORD` in `.env` adds a password screen:
 
 ```
@@ -48,8 +68,8 @@ The emulator, the transcriber and the sample day (`tools/` and `data/`) come fro
 challenge and are not in this repository. With them in place:
 
 ```
-git clone https://github.com/TalehMalikov/generative-ai-final.git
-cd generative-ai-final
+git clone https://github.com/TalehMalikov/wearable-assistant.git
+cd wearable-assistant
 docker compose up --build -d backend
 ```
 
@@ -77,7 +97,7 @@ cp .env.example .env                 # then set OPENAI_API_KEY (and/or ANTHROPIC
 docker compose up --build -d ui      # the indexer, the assistant and the website
 ```
 
-Open http://localhost:8501. Its pages: the project at a glance, **Live** (the sample day
+Open http://localhost:8501 (the Streamlit version). Its pages: the project at a glance, **Live** (the sample day
 replayed in the browser, no wearable needed), **Ask** (the assistant), how AI was used, and the paper. To score the assistant:
 `python eval/run.py openai` (writes `eval/results.md`).
 

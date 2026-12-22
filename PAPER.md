@@ -2,8 +2,8 @@
 
 Taleh Malikov · MPCS 57200 Generative AI · final project · 2026-12-09
 
-Code: [github.com/TalehMalikov/generative-ai-final](https://github.com/TalehMalikov/generative-ai-final) ·
-website: [wearable.tmalikov.com](http://wearable.tmalikov.com)
+Code: [github.com/TalehMalikov/wearable-assistant](https://github.com/TalehMalikov/wearable-assistant) ·
+website: [wearable.tmalikov.com](https://wearable.tmalikov.com)
 
 > Drafted with Claude Code from the repository (code, tests, evaluation files); every number was
 > checked against those files. The reflection in section 10 is my own.
@@ -138,24 +138,28 @@ each run, and why the evaluation asks every question three times. Requests are s
 
 ## 5. The website and how it runs
 
-The website is written in Streamlit, which turns a Python script into a web page, so the whole
-project stays in one language. It has four pages:
+The website was first written in Streamlit (Lecture 6), which turns a Python script into a web
+page, so the whole project stayed in one language. For deployment it is now a Next.js site with
+the same pages: Streamlit needs a server that is always running, while the Next.js version is
+built once into static pages that a free host can serve. Besides the home page it has four:
 
 - **Live** replays the sample day with its real numbers: orange dots are voice, blue dots sensor
   readings, red dots broken frames the backend removes, and green dots text, once a conversation
   is transcribed.
-- **Ask** is the assistant. You pick a wearer and type a question or click a sample. Some samples
+- **Ask** is the assistant. You pick a wearer and click a sample question; the Streamlit version,
+  run from the code, also takes typed ones. Some samples
   are traps on purpose: a person from another wearer's day, an off-topic question, a prompt
   injection. Under each answer, "How this answer was made" shows every step: the
-  route, the excerpts found, the checks, and whether the answer was rewritten.
+  route, the excerpts found and the checks. The deployed page shows GPT-5.5's saved answers from
+  the evaluation, checked again against the excerpts, so it needs no API key.
 - **AI usage** shows who did what, every prompt the app sends, and every answer from every
   evaluation run.
 - **Paper** is this document.
 
-Everything runs in Docker Compose, and `bash scripts/demo.sh` starts it with one command. For a
-public link, one more container runs a Cloudflare quick tunnel: it connects out to Cloudflare and
-gives the website a web address without opening any port on the laptop, and
-http://wearable.tmalikov.com forwards to it. It is online only while the laptop and Docker are running.
+The full system, with the backend, the assistant and the Streamlit version, runs in Docker Compose,
+and `bash scripts/demo.sh` starts it with one command. During the course the public link was a
+Cloudflare quick tunnel to my laptop, online only while the laptop was. Now
+https://wearable.tmalikov.com is the Next.js site on Vercel, and nothing on the laptop has to run.
 
 ## 6. Evaluation
 
@@ -241,7 +245,7 @@ part, 8 not used. The table below adds, for each lecture, what I tried, changed 
 | 5 | prompt rules, delimiters, RAG | 7 rules, excerpts in tags, "not found" | the right excerpt ranked 3rd in the first test, so the search returns 6, for room |
 | 5 | fine-tuning | not used | turned down: the facts change every day, and a person's words can be deleted from a table but not from a model's weights |
 | 5 | vector databases (my HW5: Chroma) | pgvector inside the existing Postgres | Chroma turned down: a second store, and wearers kept apart by metadata instead of SQL |
-| 6 | a model is not an application; LangChain; Streamlit | indexer, API, checks, website; LangChain splitter | LangChain model wrappers turned down: each provider's own SDK, both kept |
+| 6 | a model is not an application; LangChain; Streamlit | indexer, API, checks, website (first in Streamlit, now Next.js); LangChain splitter | LangChain model wrappers turned down: each provider's own SDK, both kept |
 | 7 | routing to a cheaper model; decision models (my HW7) | low-effort router; gpt-5-nano tried; my HW7 fact check became the meaning check | nano got 37/48, the router was its weakest step |
 | 7 | Shaaban: "Garbage In, Confident Garbage Out" | one wearer's 6 excerpts only | the Sandra answer: confident, cited, wrong |
 | 8 | output you can check; "Form is guaranteed. Content is not." | string checks, meaning check, one rewrite | meaning check v1 refused right answers; v2 still passed Sandra |

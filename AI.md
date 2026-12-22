@@ -17,7 +17,7 @@ which does not change).
 |---|---|
 | `indexer` | on every `transcript-ready`, splits the day's transcripts into chunks, embeds them, saves them in pgvector |
 | `assistant` | `POST /v1/ask` and `GET /v1/devices`, on `localhost:8200` |
-| `ui` | Streamlit chat, on `localhost:8501` |
+| `ui` | Streamlit chat, on `localhost:8501` (the deployed site is its Next.js version, `web/`) |
 
 Postgres now runs the `pgvector/pgvector:pg17` image (the same Postgres 17.12, with the
 `vector` extension). `migrate` creates the `transcript_chunks` table next to the others.
