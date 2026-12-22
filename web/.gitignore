@@ -1,0 +1,6 @@
+node_modules/
+.next/
+.vercel/
+# copied from the rest of the repository by scripts/content.mjs
+public/content/
+data/content.json
