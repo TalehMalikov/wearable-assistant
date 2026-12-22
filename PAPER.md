@@ -267,8 +267,9 @@ validator), and the review was done by a different model family.
 ## 10. Reflection and thanks
 
 A much simpler version of this backend, one program with no AI (the `backend` branch), was my
-submission to a hiring challenge, and it helped me get hired. Thank you, Professor: because of this
-course I now know how to use AI properly.
+submission to a hiring challenge, and it helped me get hired.
+
+I thank my professor, Mike Spertus, for this course.
 
 ## References
 
